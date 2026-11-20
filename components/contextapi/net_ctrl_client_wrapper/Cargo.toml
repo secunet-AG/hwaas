@@ -19,10 +19,12 @@ workspace = true
 [dependencies]
 bytes.workspace = true
 hunt.workspace = true
+itertools.workspace = true
 reqwest.workspace = true
 reqwest-middleware.workspace = true
 db_interaction.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 displaydoc.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
