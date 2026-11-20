@@ -35,7 +35,7 @@ let
       --ignore-in-use && \
       ${maintainerCliCfg.package}/bin/machine-ops insert-network-ids run \
         --network-ids-file ${configFileNetworks} \
-        --database ${maintainerCliCfg.db_file_path}
+        --context-api-config ${contextApiConfigFile}
   '';
   maintenanceTaskScript = pkgs.writeShellApplication {
     name = "run-bmr-image-gc";
@@ -143,6 +143,8 @@ in
       maintainer-cli-init-service = {
         description = "HWaaS Maintainer CLI init task";
         wantedBy = [ "multi-user.target" ];
+        requires = [ "net-ctrl.service" ];
+        after = [ "net-ctrl.service" ];
         serviceConfig = {
           Type = "oneshot";
           User = username;
