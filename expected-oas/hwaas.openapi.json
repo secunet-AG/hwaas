@@ -463,6 +463,14 @@
             "description": "The user specified file name of the image",
             "type": "string"
           },
+          "last_used": {
+            "description": "The time when the image was last used in a BMR\n\nDuring uploads, this field is initialized to the same value as `created`. A value of `None` means that the image existed before this information was tracked, so this information is unavailable.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "sha256": {
             "$ref": "#/components/schemas/Sha256Hash",
             "description": "sha256 checksum of the full user image."

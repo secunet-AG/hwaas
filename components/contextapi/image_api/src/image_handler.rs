@@ -158,7 +158,7 @@ impl GarbagePolicy {
     /// Check if an image is garbage based on the metadata.
     pub fn is_garbage(&self, image: &ImageMetadata) -> bool {
         match self {
-            Self::OlderThan(limit) => chrono::DateTime::<chrono::Utc>::from(image.created) < *limit,
+            Self::OlderThan(limit) => image.last_used.is_some_and(|age| age < *limit),
             Self::LargerThanBytes(limit) => image.size > (*limit as u64),
         }
     }
@@ -340,7 +340,10 @@ impl ImageHandler {
     }
 
     /// Resolve an image hash to an absolute image store location, if possible.
-    pub fn resolve_image_path_from_hash<H: TryInto<Sha256Hash> + std::fmt::Debug>(
+    ///
+    /// If the image is subsequently used by callers of this function e.g. as boot image for a BMR,
+    /// use the [`ImageHandler::resolve_image_path_from_hash_and_mark_used`] method instead.
+    fn resolve_image_path_from_hash<H: TryInto<Sha256Hash> + std::fmt::Debug>(
         &self,
         hash: H,
     ) -> anyhow::Result<ImageFilePath> {
@@ -353,6 +356,51 @@ impl ImageHandler {
         })?;
         ImageFilePath::resolve(&self.store_path, maybe_hash.0)
             .context("cannot resolve image file path")
+    }
+
+    /// Resolve an image hash to an absolute image store location, if possible.
+    ///
+    /// Update the `last_used` metadata entry if found.
+    #[tracing::instrument(skip(self))]
+    pub async fn resolve_image_path_from_hash_and_mark_used(
+        &self,
+        image_hash: Sha256Hash,
+    ) -> anyhow::Result<ImageFilePath> {
+        let path = self.resolve_image_path_from_hash(image_hash.clone())?;
+        if let Err(error) = self.update_last_used_for_image(&image_hash).await {
+            error!(
+                ?error,
+                "failed to update time of last usage in image metadata"
+            );
+        };
+        Ok(path)
+    }
+
+    /// Update the timestamp for when an image was last used in the database.
+    async fn update_last_used_for_image(
+        &self,
+        image_hash: &Sha256Hash,
+    ) -> Result<(), ImageHandlerError> {
+        let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+        self.db_connection
+            .execute_on_current_thread(|con| {
+                use db_interaction::schema::bmr_image_metadatas::dsl::*;
+                use diesel::prelude::*;
+
+                diesel::update(bmr_image_metadatas.filter(sha256.eq(&image_hash.0)))
+                    .set(last_used_utc.eq(&now))
+                    .get_result::<ModelImageMetadata>(con)
+            })
+            .await
+            .map_err(|error| {
+                error!(
+                    ?error,
+                    "failed to update existing BMR image metadata in the database"
+                );
+                ImageHandlerError::MetadataError
+            })?;
+
+        Ok(())
     }
 
     /// Get the path to a subdirectory in the image store.
@@ -504,6 +552,9 @@ impl ImageHandler {
     /// If an image with the same sha256 hash previously existed, the previous image is kept. Only
     /// the creation time of the previous images metadata entry is updated with the current date and
     /// time to reflect the renewed "interest" in the image.
+    ///
+    /// The creation and last-used time of the final image are both determined by this function and
+    /// cannot be given from the outside.
     #[tracing::instrument(skip(self, stream))]
     pub async fn add_image<S>(
         &self,
@@ -531,12 +582,14 @@ impl ImageHandler {
                         size_bytes.eq(i64::try_from(metadata.size)
                             .expect("image size should fit an i64 range")),
                         created_utc.eq(chrono::DateTime::<chrono::Utc>::from(metadata.created)),
+                        last_used_utc.eq(&metadata.last_used),
                         architecture.eq(&metadata.architecture.map(|a| a.to_string())),
                     ))
                     .on_conflict(sha256)
                     .do_update()
                     .set((
                         created_utc.eq(chrono::DateTime::<chrono::Utc>::from(metadata.created)),
+                        last_used_utc.eq(&metadata.last_used),
                         file_name.eq(&metadata.file_name),
                         architecture.eq(&metadata.architecture.map(|a| a.to_string())),
                     ))
@@ -1073,11 +1126,13 @@ impl ImageHandler {
             .map_err(to_storage_error(
                 "cannot move image from temporary to permanent storage",
             ))?;
+        let now = std::time::SystemTime::now();
         Ok(ImageMetadata {
             sha256: calculated_image_hash,
             file_name: user_specified_image_name,
             size: image_size as u64,
-            created: std::time::SystemTime::now(),
+            created: now,
+            last_used: Some(chrono::DateTime::<chrono::Utc>::from(now)),
             architecture: None,
             tags: Vec::new(),
         })
