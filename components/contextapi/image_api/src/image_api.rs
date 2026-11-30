@@ -288,7 +288,11 @@ pub struct ExtraImageStoreData {
 }
 
 /// Store the image that was uploaded via multipart request.
-/// This request does not require the user to calculate the hash of his image beforehand.
+///
+/// This request does not require the user to calculate the hash of his image beforehand. The
+/// "creation" and "last_used" time of the final image are determined on the server side and cannot
+/// be influenced by the client.
+///
 /// On error the file is deleted at the end of the function call but may exist temporarily.
 ///
 /// # Returns
