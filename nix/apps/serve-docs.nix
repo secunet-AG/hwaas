@@ -8,6 +8,7 @@ _: {
       type = "app";
       program = "${pkgs.writeShellScript "serve-docs" ''
         set -e
+        export ASTRO_TELEMETRY_DISABLED=1
         DOCS_DIR="$(${pkgs.git}/bin/git rev-parse --show-toplevel)/documentation"
         cp --remove-destination --no-preserve=mode,ownership ${config.packages.hwaas-oas} "$DOCS_DIR/public/openapi.json"
         cd "$DOCS_DIR"

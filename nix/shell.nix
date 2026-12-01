@@ -24,6 +24,7 @@ _: {
           # context api migrations are done manualy.
           repo_root="$(git rev-parse --show-toplevel)"
           export DATABASE_URL="file:$repo_root/components/contextapi/development.db";
+          export ASTRO_TELEMETRY_DISABLED=1
         '';
         inputsFrom =
           builtins.attrValues (lib.filterAttrs (n: _: n != "default") config.devShells)
