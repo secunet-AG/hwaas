@@ -27,6 +27,10 @@ mod network_ids_cli_args;
 struct CliArgs {
     #[command(subcommand)]
     commands: Commands,
+
+    /// level of verbosity (could be used several times; e.g. '-vv')
+    #[arg(short, long, action = clap::ArgAction::Count)]
+    pub(crate) verbose: u8,
 }
 
 #[derive(Debug, Clone)]
@@ -153,7 +157,21 @@ struct ParsedNetworkIdsFile(Vec<i16>);
 
 #[tokio::main(flavor = "current_thread")]
 pub async fn main() -> anyhow::Result<()> {
-    let CliArgs { commands } = CliArgs::parse();
+    let CliArgs { commands, verbose } = CliArgs::parse();
+
+    let level = match verbose {
+        0 => Level::WARN,
+        1 => Level::INFO,
+        2 => Level::DEBUG,
+        _ => Level::TRACE,
+    };
+
+    let stderr = std::io::stderr.with_max_level(Level::WARN);
+    let subscriber = FmtSubscriber::builder()
+        .with_max_level(level)
+        .map_writer(move |w| stderr.or_else(w))
+        .finish();
+    tracing::subscriber::set_global_default(subscriber).context("Failed to set up logging")?;
 
     match commands {
         Commands::InitializeMachines(cmd) => handle_machine_init_command(cmd.command).await,
@@ -201,7 +219,6 @@ async fn handle_machine_init_command(command: MachineInitializationCommand) -> a
             let MachineInitializationArgs {
                 machines_file,
                 context_api_config,
-                verbose,
                 initialization_options,
             } = args;
 
@@ -216,29 +233,6 @@ async fn handle_machine_init_command(command: MachineInitializationCommand) -> a
                 db_file_path,
                 ..
             } = ctx_api_config;
-            let verbosity: Option<Level> = match verbose {
-                0 => {
-                    // We interpret this as no tracing
-                    None
-                }
-                1 => Some(Level::ERROR),
-                2 => Some(Level::WARN),
-                3 => Some(Level::INFO),
-                4 => Some(Level::DEBUG),
-                _ => Some(Level::TRACE),
-            };
-
-            if let Some(level) = verbosity {
-                let stderr = std::io::stderr.with_max_level(Level::WARN);
-                let subscriber = FmtSubscriber::builder()
-                    .with_max_level(level)
-                    .map_writer(move |w| stderr.or_else(w))
-                    .finish();
-
-                tracing::subscriber::set_global_default(subscriber)
-                    .context("Failed to set up logging")?;
-            }
-
             let machines_file_contents = std::fs::read_to_string(machines_file.as_path())
                 .with_context(|| {
                     format!(

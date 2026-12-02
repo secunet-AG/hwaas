@@ -27,13 +27,12 @@ let
   );
 
   initTaskScript = pkgs.writeShellScript "run-maintainer-tool" ''
-    ${maintainerCliCfg.package}/bin/machine-ops initialize-machines run \
-      -vv \
+    ${maintainerCliCfg.package}/bin/machine-ops -vv initialize-machines run \
       --machines-file ${configFileMachines} \
       -c ${contextApiConfigFile} \
       --machine-reset-timeout "300" \
       --ignore-in-use && \
-      ${maintainerCliCfg.package}/bin/machine-ops insert-network-ids run \
+      ${maintainerCliCfg.package}/bin/machine-ops -vv insert-network-ids run \
         --network-ids-file ${configFileNetworks} \
         --context-api-config ${contextApiConfigFile}
   '';
