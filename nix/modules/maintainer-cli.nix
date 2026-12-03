@@ -27,15 +27,14 @@ let
   );
 
   initTaskScript = pkgs.writeShellScript "run-maintainer-tool" ''
-    ${maintainerCliCfg.package}/bin/machine-ops initialize-machines run \
-      -vv \
+    ${maintainerCliCfg.package}/bin/machine-ops -vv initialize-machines run \
       --machines-file ${configFileMachines} \
       -c ${contextApiConfigFile} \
       --machine-reset-timeout "300" \
       --ignore-in-use && \
-      ${maintainerCliCfg.package}/bin/machine-ops insert-network-ids run \
+      ${maintainerCliCfg.package}/bin/machine-ops -vv insert-network-ids run \
         --network-ids-file ${configFileNetworks} \
-        --database ${maintainerCliCfg.db_file_path}
+        --context-api-config ${contextApiConfigFile}
   '';
   maintenanceTaskScript = pkgs.writeShellApplication {
     name = "run-bmr-image-gc";
@@ -143,6 +142,8 @@ in
       maintainer-cli-init-service = {
         description = "HWaaS Maintainer CLI init task";
         wantedBy = [ "multi-user.target" ];
+        wants = [ "net-ctrl.service" ];
+        after = [ "net-ctrl.service" ];
         serviceConfig = {
           Type = "oneshot";
           User = username;

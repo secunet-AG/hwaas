@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+use bytes::Buf as _;
 use hunt::ReqwestInjectMiddleware;
 use reqwest_middleware::ClientBuilder;
 use serde::{Deserialize, Serialize};
@@ -22,6 +23,38 @@ impl VlanId {
     }
 }
 
+/// Payload for switch initial setup.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SetupData {
+    vlan_id_range: VlanIdRange,
+}
+
+impl SetupData {
+    /// Create a new instance.
+    pub fn new(vlan_id_range: VlanIdRange) -> Self {
+        Self { vlan_id_range }
+    }
+}
+
+/// Range of VLAN IDs to allocate during switch setup.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct VlanIdRange {
+    /// First VLAN ID (inclusive) to allocate.
+    start: u16,
+    /// Last VLAN ID (inclusive) to allocate.
+    end: u16,
+}
+
+impl VlanIdRange {
+    /// Create a new instance.
+    pub fn new(start: VlanId, end: VlanId) -> Self {
+        Self {
+            start: (start.vlan_id as u16),
+            end: (end.vlan_id as u16),
+        }
+    }
+}
+
 /// Errors from sending requests to the NetCtrl API
 #[derive(Debug, displaydoc::Display, thiserror::Error)]
 #[non_exhaustive]
@@ -31,6 +64,12 @@ pub enum RequestError {
 
     /// failed to obtain valid response from NetCtrl
     InvalidResponse,
+}
+
+/// Wrapper type to identify a switch in a HWaaS setup
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct SwitchId {
+    inner: String,
 }
 
 /// A high-level wrapper for the auto generated net_ctrl client.
@@ -110,7 +149,7 @@ impl NetCtrlClient {
             .map(|_| ())
     }
 
-    /// Disconnect the switch port.
+    /// Disconnect the switch port from all networks.
     pub async fn disable_port(
         &self,
         switch_port: &db_interaction::models::machines::SwitchPort,
@@ -125,5 +164,44 @@ impl NetCtrlClient {
         self.handle_request(uri_str, reqwest::Method::DELETE, None::<()>)
             .await
             .map(|_| ())
+    }
+
+    /// Configure valid VLAN networks on a test network switch.
+    ///
+    /// The VLAN range given to this function is made available on the named test network switch for
+    /// use in subsequent networking setups. This function will only ever add VLANs not previously
+    /// configured, it cannot remove them.
+    pub async fn setup_vlan(
+        &self,
+        switch_id: SwitchId,
+        setup_data: SetupData,
+    ) -> Result<(), RequestError> {
+        let uri_str = format!(
+            "{}/switches/{switch_id}/setup",
+            self.base_path,
+            switch_id = switch_id.inner
+        );
+
+        self.handle_request(uri_str, reqwest::Method::POST, Some(setup_data))
+            .await
+            .map(|_| ())
+    }
+
+    /// Get the IDs of all available switches.
+    pub async fn get_switches(&self) -> Result<Vec<SwitchId>, RequestError> {
+        let uri_str = format!("{}/switches", self.base_path);
+
+        let bytes = self
+            .handle_request(uri_str, reqwest::Method::GET, None::<()>)
+            .await?;
+        let id_map: serde_json::value::Map<String, serde_json::Value> =
+            serde_json::from_reader(bytes.reader()).unwrap();
+        let ids = id_map
+            .keys()
+            .map(|k| SwitchId {
+                inner: k.to_string(),
+            })
+            .collect::<Vec<_>>();
+        Ok(ids)
     }
 }

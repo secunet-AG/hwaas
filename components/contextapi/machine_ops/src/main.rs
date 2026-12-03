@@ -12,7 +12,7 @@ use diesel::SqliteConnection;
 use image_api::{GarbagePolicy, MaintenanceOperations};
 use initialization_cli_args::MachineInitializationArgs;
 use machine_ops_lib::{machine_data::MachineData, network_identifiers::upsert_network_ids};
-use net_ctrl_client_wrapper::NetCtrlClient;
+use net_ctrl_client_wrapper::{NetCtrlClient, VlanId};
 use network_ids_cli_args::InsertNetworkIdsArgs;
 use remote_client::RemoteClient;
 use schemars::{JsonSchema, schema_for};
@@ -27,6 +27,10 @@ mod network_ids_cli_args;
 struct CliArgs {
     #[command(subcommand)]
     commands: Commands,
+
+    /// level of verbosity (could be used several times; e.g. '-vv')
+    #[arg(short, long, action = clap::ArgAction::Count)]
+    pub(crate) verbose: u8,
 }
 
 #[derive(Debug, Clone)]
@@ -153,11 +157,25 @@ struct ParsedNetworkIdsFile(Vec<i16>);
 
 #[tokio::main(flavor = "current_thread")]
 pub async fn main() -> anyhow::Result<()> {
-    let CliArgs { commands } = CliArgs::parse();
+    let CliArgs { commands, verbose } = CliArgs::parse();
+
+    let level = match verbose {
+        0 => Level::WARN,
+        1 => Level::INFO,
+        2 => Level::DEBUG,
+        _ => Level::TRACE,
+    };
+
+    let stderr = std::io::stderr.with_max_level(Level::WARN);
+    let subscriber = FmtSubscriber::builder()
+        .with_max_level(level)
+        .map_writer(move |w| stderr.or_else(w))
+        .finish();
+    tracing::subscriber::set_global_default(subscriber).context("Failed to set up logging")?;
 
     match commands {
         Commands::InitializeMachines(cmd) => handle_machine_init_command(cmd.command).await,
-        Commands::InsertNetworkIds(cmd) => handle_insert_network_ids_command(cmd.command),
+        Commands::InsertNetworkIds(cmd) => handle_insert_network_ids_command(cmd.command).await,
         Commands::Maintenance(args) => handle_maintenance_jobs(args).await,
     }
 }
@@ -201,7 +219,6 @@ async fn handle_machine_init_command(command: MachineInitializationCommand) -> a
             let MachineInitializationArgs {
                 machines_file,
                 context_api_config,
-                verbose,
                 initialization_options,
             } = args;
 
@@ -216,29 +233,6 @@ async fn handle_machine_init_command(command: MachineInitializationCommand) -> a
                 db_file_path,
                 ..
             } = ctx_api_config;
-            let verbosity: Option<Level> = match verbose {
-                0 => {
-                    // We interpret this as no tracing
-                    None
-                }
-                1 => Some(Level::ERROR),
-                2 => Some(Level::WARN),
-                3 => Some(Level::INFO),
-                4 => Some(Level::DEBUG),
-                _ => Some(Level::TRACE),
-            };
-
-            if let Some(level) = verbosity {
-                let stderr = std::io::stderr.with_max_level(Level::WARN);
-                let subscriber = FmtSubscriber::builder()
-                    .with_max_level(level)
-                    .map_writer(move |w| stderr.or_else(w))
-                    .finish();
-
-                tracing::subscriber::set_global_default(subscriber)
-                    .context("Failed to set up logging")?;
-            }
-
             let machines_file_contents = std::fs::read_to_string(machines_file.as_path())
                 .with_context(|| {
                     format!(
@@ -283,14 +277,28 @@ async fn handle_machine_init_command(command: MachineInitializationCommand) -> a
     }
 }
 
-fn handle_insert_network_ids_command(command: NetworkIdInsertionCommand) -> anyhow::Result<()> {
+async fn handle_insert_network_ids_command(
+    command: NetworkIdInsertionCommand,
+) -> anyhow::Result<()> {
     match command {
         NetworkIdInsertionCommand::PrintSchema => print_schema::<ParsedNetworkIdsFile>(),
         NetworkIdInsertionCommand::Run(InsertNetworkIdsArgs {
             network_ids_file,
-            database,
+            context_api_config,
         }) => {
-            let mut conn = establish_db_connection(database)?;
+            let ctx_api_config: ContextApiConfig = serde_json::from_reader(
+                File::open(context_api_config)
+                    .with_context(|| "Could not open context api config file")?,
+            )
+            .with_context(|| "Invalid context api config")?;
+
+            let ContextApiConfig {
+                db_file_path,
+                net_ctrl_base_path,
+                ..
+            } = ctx_api_config;
+
+            let mut conn = establish_db_connection(db_file_path)?;
 
             let network_id_file_contents = std::fs::read_to_string(network_ids_file.as_path())
                 .with_context(|| format!("Failed to read: {:?} to string", network_ids_file))?;
@@ -300,7 +308,49 @@ fn handle_insert_network_ids_command(command: NetworkIdInsertionCommand) -> anyh
                     error!(error.dbg = ?e, file = ?network_ids_file, "unable to deserialize network ids from file")
                 }).with_context(|| format!("Failed to parse the network-ids-file {}", network_ids_file.to_str().unwrap_or("")))?;
 
-            upsert_network_ids(&network_ids, &mut conn).map_err(Into::into)
+            upsert_network_ids(&network_ids, &mut conn)
+                .context("failed to register VLAN IDs with database")?;
+            println!("VLANs registered with database");
+
+            let net_ctrl_client = NetCtrlClient::new(net_ctrl_base_path);
+            let switch_ids = net_ctrl_client
+                .get_switches()
+                .await
+                .context("failed to obtain configured switches from NetCtrl")?;
+            let vlan_ids = network_ids
+                .iter()
+                .map(|n| VlanId {
+                    vlan_id: (*n as i32),
+                })
+                .collect::<Vec<_>>();
+            let min_vlan_id = vlan_ids
+                .iter()
+                .reduce(|lhs, rhs| std::cmp::min_by_key(lhs, rhs, |v| v.vlan_id));
+            let max_vlan_id = vlan_ids
+                .iter()
+                .reduce(|lhs, rhs| std::cmp::max_by_key(lhs, rhs, |v| v.vlan_id));
+            let vlan_id_range = match (min_vlan_id, max_vlan_id) {
+                (Some(min), Some(max)) if min.vlan_id <= max.vlan_id => {
+                    net_ctrl_client_wrapper::VlanIdRange::new(min.clone(), max.clone())
+                }
+                (Some(min), Some(max)) => {
+                    anyhow::bail!("minimum VLAN ID {min:#?} is larger or equal to maximum {max:#?}")
+                }
+                _ => anyhow::bail!("failed to determine valid VLAN ID range from config file"),
+            };
+
+            for switch_id in switch_ids {
+                net_ctrl_client
+                    .setup_vlan(
+                        switch_id.clone(),
+                        net_ctrl_client_wrapper::SetupData::new(vlan_id_range.clone()),
+                    )
+                    .await
+                    .with_context(|| format!("failed to set up VLAN IDs on switch {switch_id:?}"))
+                    .context("setup incomplete, please investigate and try again")?;
+            }
+
+            Ok(())
         }
     }
 }
