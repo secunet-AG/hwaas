@@ -142,7 +142,7 @@ in
       maintainer-cli-init-service = {
         description = "HWaaS Maintainer CLI init task";
         wantedBy = [ "multi-user.target" ];
-        requires = [ "net-ctrl.service" ];
+        wants = [ "net-ctrl.service" ];
         after = [ "net-ctrl.service" ];
         serviceConfig = {
           Type = "oneshot";
