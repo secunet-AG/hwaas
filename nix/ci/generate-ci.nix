@@ -14,7 +14,7 @@
   # Update them by running `git ls-remote https://github.com/cachix/cachix-action.git refs/tags/v17`
   # for example to figure out the newest hash. Commenting the current version behind for readability.
   checkoutAction ? "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", # v7
-  installNixAction ? "cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7", # v31
+  installNixAction ? "cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877", # v32.1.0
   cacheAction ? "cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866", # v17
 }:
 
