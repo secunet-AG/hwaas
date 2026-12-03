@@ -169,7 +169,7 @@ async fn machine_initialization_works() -> Result<(), Box<dyn std::error::Error>
 
     // Let's try to run it again and see that nothing happens if the --skip-free-machines flag is set
     let mut cmd = Command::new(cargo_bin!("machine-ops"));
-    cmd.arg("-vvvvv")
+    cmd.arg("-vvv")
         .arg("initialize-machines")
         .arg("run")
         .arg("--machines-file")
