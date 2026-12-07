@@ -15,9 +15,6 @@ pub(crate) struct MachineInitializationArgs {
     /// path to the context api configuration file
     #[arg(short, long)]
     pub(crate) context_api_config: PathBuf,
-    /// level of verbosity (could be used several times; e.g. '-vv')
-    #[arg(short, long, action = clap::ArgAction::Count)]
-    pub(crate) verbose: u8,
 
     #[clap(flatten)]
     pub(crate) initialization_options: InitializationOptions,
