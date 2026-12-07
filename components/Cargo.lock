@@ -997,14 +997,15 @@ dependencies = [
 
 [[package]]
 name = "diesel"
-version = "2.4.0"
+version = "2.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9824c36a57a17ece4c8883baed41dc3eb81b2b949364c174750acc462e19b5ec"
+checksum = "1ac315e5813dd853251e69c1606af087992f6018c73a9e9d19d3b75ff676d35e"
 dependencies = [
  "bitflags 2.13.2",
  "chrono",
  "diesel_derives",
  "downcast-rs",
+ "jiff 1.0.3",
  "libsqlite3-sys",
  "serde_json",
  "sqlite-wasm-rs",
