@@ -25,7 +25,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -50,7 +50,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -81,7 +81,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -106,7 +106,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -134,7 +134,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -180,7 +180,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -205,7 +205,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -263,7 +263,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -297,7 +297,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -331,7 +331,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -356,7 +356,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -377,7 +377,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -410,7 +410,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -449,7 +449,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -474,7 +474,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -495,7 +495,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -523,7 +523,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -545,7 +545,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -576,7 +576,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -625,7 +625,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -647,7 +647,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -675,7 +675,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -718,7 +718,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
@@ -740,7 +740,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
       - name: Use cache
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           name: secunet-ag-hwaas
