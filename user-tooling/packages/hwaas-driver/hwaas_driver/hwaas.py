@@ -37,6 +37,7 @@ import sys
 import tempfile
 import time
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 import requests
@@ -109,6 +110,28 @@ class HwaasConnector:
         logger.debug("%s", url)
         return requests.put(url, timeout=60, **kwargs)
 
+    def patch(self, uri: str, **kwargs) -> requests.Response:  # type: ignore
+        """
+        Send a HTTP PATCH request directly to the HWaaS API.
+
+        The root of the HWaaS endpoint is already configured for this HwaasConnector,
+        hence the specific endpoint should be provided relative to the base uri.
+        Thus the uri should neither be empty nor have a leading or trailing '/'.
+
+        Please refer to the OAS documentation for a list of possible endpoints.
+
+        Args:
+            uri: URI of HWaaS API endpoint.
+            **kwargs: Optional arguments that PATCH takes.
+        Returns:
+            Response: object
+        """
+
+        uri = f"/{uri}" if uri else ""
+        url = f"{self.hwaas_url}{uri}"
+        logger.debug("%s", url)
+        return requests.patch(url, timeout=60, **kwargs)
+
     def get(self, uri: str, **kwargs) -> requests.Response:  # type: ignore
         """
         Send a HTTP GET request directly to the HWaaS API.
@@ -152,6 +175,71 @@ class HwaasConnector:
         url = f"{self.hwaas_url}{uri}"
         logger.debug("%s", url)
         return requests.delete(url, timeout=60, **kwargs)
+
+
+@dataclass
+class ImageMetadata:
+    """
+    Optional metadata to store alongside an image in the HWaaS image store.
+
+    In a HWaaS configuration, this is given as the `meta` of a machine and
+    applies to the machine's `image`:
+
+    ```json
+    "bmr1": {
+        "image": "<path/to/image>",
+        "meta": {
+            "architecture": "x86_64",
+            "tags": ["nightly", "minimal"]
+        },
+        "platform": "bmrType1"
+    }
+    ```
+    """
+
+    architecture: str | None = None
+    """
+    Target architecture of the image. Valid values are `x86_64`, `x86_32`,
+    `aarch64`, `aarch32`, `riscv64` and `riscv32`. When set, this replaces the
+    architecture currently stored for the image.
+    """
+
+    tags: list[str] | None = None
+    """
+    The complete set of tag names the image should carry. Tags on the image
+    that are not listed are removed, tags unknown to the HWaaS are created.
+    `None` leaves the tags of the image unchanged, while an empty list removes
+    all tags.
+    """
+
+    @property
+    def is_empty(self) -> bool:
+        return self.architecture is None and self.tags is None
+
+    @classmethod
+    def from_config(
+        cls, meta: "ImageMetadata | dict[str, Any] | None"
+    ) -> "ImageMetadata":
+        """
+        Create `ImageMetadata` from a configuration dictionary. `None` yields
+        empty metadata, which leaves the stored image untouched.
+        """
+        if meta is None:
+            return cls()
+        if isinstance(meta, ImageMetadata):
+            return meta
+        if isinstance(meta, dict):
+            unknown = set(meta) - {"architecture", "tags"}
+            if unknown:
+                raise ValueError(f"unknown image meta options: {sorted(unknown)}")
+            tags = meta.get("tags")
+            if isinstance(tags, str):
+                raise ValueError(f"image meta 'tags' must be a list of strings: {meta}")
+            return cls(
+                architecture=meta.get("architecture"),
+                tags=None if tags is None else list(tags),
+            )
+        raise TypeError(f"unsupported image meta specification: {meta!r}")
 
 
 class HwaasMachine:
@@ -256,9 +344,33 @@ class HwaasMachine:
             headers={"Content-Type": "application/json"},
         ).raise_for_status()
 
-    def __create_drive(self, image_path: str) -> str:
+    def __set_image_metadata(self, image_hash: str, meta: ImageMetadata) -> None:
+        """
+        Apply the given metadata to the stored image.
+
+        A given tag list replaces all tags currently on the image.
+        """
+        if meta.is_empty:
+            return
+
+        logger.info("Set metadata of image %s", image_hash)
+        patch: dict[str, Any] = {}
+
+        if meta.architecture is not None:
+            patch["architecture"] = meta.architecture
+
+        if meta.tags is not None:
+            # dict.fromkeys de-duplicates while keeping the order
+            patch["tags"] = list(dict.fromkeys(meta.tags))
+
+        self.hwaas_connector.patch(
+            f"images/{image_hash}/metadata", json=patch
+        ).raise_for_status()
+
+    def __create_drive(self, image_path: str, meta: ImageMetadata | None = None) -> str:
         """
         Uploads the image provided and creates a drive entry from the given image path.
+        Optionally applies the given metadata to the stored image.
         """
         logger.info("Attach drive %s", image_path)
 
@@ -274,7 +386,7 @@ class HwaasMachine:
 
         # Only upload if image hash not found
         if found_hash is None:
-            with open(image_path, "rb") as image:
+            with open(image_path, "rb") as image_file:
                 with tqdm(
                     desc="Image upload",
                     total=os.stat(image_path).st_size,
@@ -285,7 +397,7 @@ class HwaasMachine:
                     files = {
                         "upload_file": (
                             os.path.basename(image_path),
-                            image,
+                            image_file,
                             "application/octet-stream",
                         )
                     }
@@ -301,6 +413,9 @@ class HwaasMachine:
                     )
                     response.raise_for_status()
                     found_hash = response.text.strip()
+
+        if meta is not None:
+            self.__set_image_metadata(found_hash, meta)
 
         drive = str(uuid.uuid4())
 
@@ -328,7 +443,11 @@ class HwaasMachine:
 
         return json.dumps(usb_function)
 
-    def attach_drive(self, image_path: str) -> None:
+    def attach_drive(
+        self,
+        image_path: str,
+        meta: ImageMetadata | dict[str, Any] | None = None,
+    ) -> None:
         """
         Given a path to a bootable image, the function makes the image available
         to HWaaS and attaches the image to the HWaaS machine via USB.
@@ -341,13 +460,19 @@ class HwaasMachine:
 
         Args:
             image_path: A path to the bootable image.
+            meta: Optional `ImageMetadata` (or equivalent dictionary) to store
+                alongside the image.
 
         Raises:
             HTTPError: An error occurred while sending a request.
         """
-        self.attach_drives([image_path])
+        self.attach_drives([image_path], meta)
 
-    def attach_drives(self, image_paths: list[str]) -> None:
+    def attach_drives(
+        self,
+        image_paths: list[str],
+        meta: ImageMetadata | dict[str, Any] | None = None,
+    ) -> None:
         """
         Given the paths to one or more bootable images,
         the function makes the images available to HWaaS
@@ -361,11 +486,17 @@ class HwaasMachine:
 
         Args:
             image_paths: A List with paths to the bootable images.
+            meta: Optional `ImageMetadata` (or equivalent dictionary) to store
+                alongside the first (boot) image.
 
         Raises:
             HTTPError: An error occurred while sending a request.
         """
-        drives = [self.__create_drive(image_path) for image_path in image_paths]
+        image_meta = ImageMetadata.from_config(meta)
+        drives = [
+            self.__create_drive(image_path, image_meta if i == 0 else None)
+            for i, image_path in enumerate(image_paths)
+        ]
 
         usb_function = self.__create_usb_function(drives)
 
@@ -445,7 +576,11 @@ class Hwaas:
                 "platform": "bmrType1",
             },
             "bmr2": {
-                "image": "<path/to/image>",
+                "image": "<path/to/image.zst>",
+                "meta": {
+                    "architecture": "x86_64",
+                    "tags": ["nightly"],
+                },
                 "platform": "bmrType1",
             }
         },
@@ -462,6 +597,9 @@ class Hwaas:
         }
     }
     ```
+
+    The optional `meta` of a machine holds the `architecture` and `tags` to
+    store alongside its `image`, see `ImageMetadata`.
     """
 
     hwaas_connector: HwaasConnector
@@ -551,7 +689,7 @@ class Hwaas:
                 if "additionalImages" in config:
                     images.extend(config["additionalImages"])
 
-                self.machines[name].attach_drives(images)
+                self.machines[name].attach_drives(images, config.get("meta"))
 
     def __create_networks(
         self, network_config: dict[str, Any]

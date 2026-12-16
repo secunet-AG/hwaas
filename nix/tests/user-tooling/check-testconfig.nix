@@ -46,6 +46,42 @@ nixUnittest {
       message = "Valid config evaluates without error";
     })
 
+    (testSuccess {
+      config = goodConfig // {
+        machines.bmr1 = {
+          platform = "bmrType1";
+          image = "linux.iso";
+          meta = {
+            architecture = "x86_64";
+            tags = [
+              "BSD"
+              "minimal"
+            ];
+          };
+        };
+      };
+      message = "Machines may carry optional image metadata";
+    })
+    (testFailure {
+      config = goodConfig // {
+        machines.bmr1 = {
+          platform = "bmrType1";
+          image = "linux.iso";
+          meta.architecture = "MOS 6502";
+        };
+      };
+      message = "Image architecture must be a valid architecture name (see the enum for valid names)";
+    })
+    (testFailure {
+      config = goodConfig // {
+        machines.bmr1 = {
+          platform = "bmrType1";
+          image = "linux.iso";
+          meta.tag = [ "typo" ];
+        };
+      };
+      message = "Unknown image metadata options are rejected";
+    })
     (testFailure {
       config = goodConfig // {
         machines.bmr1.image = null;

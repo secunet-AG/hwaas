@@ -45,20 +45,32 @@ let
 
   extractMessages = map ({ message, ... }: message);
 
-  checkMachine = name: { image, config, ... }: [
+  checkMachine =
+    name:
     {
-      assertion = !(image != null && config != null);
-      message = "Cannot set ${name}.image and ${name}.config!";
-    }
-    {
-      assertion = !(image == null && config == null);
-      message = "${name} has no image and no config!";
-    }
-    {
-      assertion = config == null;
-      message = "${name} has a config. Using this option is currently not supported!";
-    }
-  ];
+      image,
+      config,
+      meta,
+      ...
+    }:
+    [
+      {
+        assertion = !(image != null && config != null);
+        message = "Cannot set ${name}.image and ${name}.config!";
+      }
+      {
+        assertion = !(image == null && config == null);
+        message = "${name} has no image and no config!";
+      }
+      {
+        assertion = meta == null || image != null;
+        message = "${name}.meta is missing an image at ${name}.image!";
+      }
+      {
+        assertion = config == null;
+        message = "${name} has a config. Using this option is currently not supported!";
+      }
+    ];
 
   forEachMachine = machines: flatten (mapAttrsToList checkMachine machines);
 in
