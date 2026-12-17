@@ -32,6 +32,7 @@ let
   inherit (lib.types)
     attrsOf
     deferredModule
+    enum
     listOf
     nullOr
     str
@@ -79,6 +80,56 @@ in
             description = ''
               The binary this machine should boot.
             '';
+          };
+          meta = mkOption {
+            type = nullOr (submodule {
+              options = {
+                architecture = mkOption {
+                  # This matches the internal Rust enum.
+                  #
+                  # Note(Luke): We are ending up with N reimplementations of this throughout
+                  # the project. Is there either a standard we can use, or perhaps pull this into
+                  # config? For now, this is low priority, as we probably won't realistically need
+                  # to change this in the near future, but worth flagging.
+                  type = nullOr (enum [
+                    "x86_64"
+                    "x86_32"
+                    "aarch64"
+                    "aarch32"
+                    "riscv64"
+                    "riscv32"
+                  ]);
+                  default = null;
+                  description = ''
+                    The target architecture of the image. Replaces the architecture currently
+                    stored for the image on the contextapi.
+
+                    This is only metadata and does not make any guarantees about the correctness!
+                  '';
+                };
+                tags = mkOption {
+                  type = nullOr (listOf str);
+                  default = null;
+                  description = ''
+                    The complete set of tag associated with an image. Tags on the image that
+                    are not listed are removed, unknown tags are created.
+
+                    `null` will leave the tags unchanged, and an empty list will remove all tags.
+                  '';
+                };
+              };
+            });
+            default = null;
+            description = ''
+              Optional metadata stored alongside `image` in the HWaaS image store.
+            '';
+            example = {
+              architecture = "x86_64";
+              tags = [
+                "BSD"
+                "minimal"
+              ];
+            };
           };
           additionalImages = mkOption {
             type = listOf str;

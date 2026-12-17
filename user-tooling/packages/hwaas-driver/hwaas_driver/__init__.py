@@ -5,10 +5,23 @@
 import logging
 import os
 
-from hwaas_driver.hwaas import Hwaas, HwaasConnector, HwaasMachine, HwaasNetwork
+from hwaas_driver.hwaas import (
+    Hwaas,
+    HwaasConnector,
+    HwaasMachine,
+    HwaasNetwork,
+    ImageMetadata,
+)
 from hwaas_driver.hwaas_benchmark_data_collector import get_collector
 
-__all__ = ["Hwaas", "HwaasConnector", "HwaasMachine", "HwaasNetwork", "get_collector"]
+__all__ = [
+    "Hwaas",
+    "HwaasConnector",
+    "HwaasMachine",
+    "HwaasNetwork",
+    "ImageMetadata",
+    "get_collector",
+]
 
 logger = logging.getLogger(__name__)
 # We log to stderr by default.
