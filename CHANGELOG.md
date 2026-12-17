@@ -9,8 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Image API: Manage extra metadata such as tags and architecture on BMR images
-- Web UI: Browser images from server side state, view and edit image metadata
+- Image API: Manage extra metadata such as tags, architecture, and time last used on BMR images.
+- Web UI: Browser images from server side state, view and edit image metadata.
+- User Tooling: `masquerade` option to enable the machine under test with internet access; relevant example [here](https://secunet-ag.github.io/hwaas/docs/user-tooling#how-to-guides).
+- Maintainer CLI: new maintenance tooling for removing old images, as well as a systemd service for routine GC.
+- User Tooling: optional `meta` (`architecture`, `tags`) per machine to set server-side metadata of the image on upload.
+
+### Changed
+
+- `net-ctrl`: replaced the generated client with a more maintainable hand-written implementation.
 
 ## [5.3.0]
 
