@@ -356,9 +356,8 @@ async fn handle_insert_network_ids_command(
 }
 
 async fn handle_maintenance_jobs(args: MaintenanceArgs) -> anyhow::Result<()> {
-    let context_api_config_file = std::path::PathBuf::new();
     let ctx_api_config: ContextApiConfig = serde_json::from_reader(
-        File::open(context_api_config_file).context("Could not open context api config file")?,
+        File::open(args.config_file).context("Could not open context api config file")?,
     )
     .context("Invalid context api config")?;
 
