@@ -46,7 +46,7 @@ dependencies = [
  "bytes",
  "cfg-if",
  "http 1.6.0",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "schemars 0.8.22",
  "serde",
  "serde_json",
@@ -491,9 +491,9 @@ checksum = "2e93abca9e28e0a1b9877922aacb20576e05d4679ffa78c3d6dc22a26a216659"
 
 [[package]]
 name = "bytesize"
-version = "2.7.0"
+version = "2.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7354288c522e7e980fafd2075d63d1285794c3a6a16cdd492f189ea406e5f18b"
+checksum = "91f31660ea130ce1816a0025f078cc9805aa40e6d4bf9e6f464effaea7c4c6fc"
 dependencies = [
  "serde_core",
 ]
@@ -641,7 +641,7 @@ dependencies = [
  "async-stream",
  "async-trait",
  "axum",
- "bytesize 2.7.0",
+ "bytesize 2.9.0",
  "chrono",
  "clap",
  "context_data_structures",
@@ -1520,7 +1520,7 @@ dependencies = [
  "futures-core",
  "futures-sink",
  "http 1.6.0",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "slab",
  "tokio",
  "tokio-util",
@@ -1947,7 +1947,7 @@ dependencies = [
  "async-compression",
  "axum",
  "bytes",
- "bytesize 2.7.0",
+ "bytesize 2.9.0",
  "chrono",
  "context_data_structures",
  "db_interaction",
@@ -1989,9 +1989,9 @@ dependencies = [
 
 [[package]]
 name = "indexmap"
-version = "2.14.2"
+version = "2.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.1",
@@ -2303,7 +2303,7 @@ dependencies = [
  "anyhow",
  "assert_cmd",
  "assert_fs",
- "bytesize 2.7.0",
+ "bytesize 2.9.0",
  "chrono",
  "clap",
  "contextapi",
@@ -3542,7 +3542,7 @@ checksum = "3fbf2ae1b8bc8e02df939598064d22402220cd5bbcca1c76f7d6a310974d5615"
 dependencies = [
  "chrono",
  "dyn-clone",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "schemars_derive",
  "serde",
  "serde_json",
@@ -3740,7 +3740,7 @@ dependencies = [
  "chrono",
  "hex",
  "indexmap 1.9.3",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "jiff 0.2.35",
  "jiff 1.1.1",
  "schemars 0.9.0",
@@ -4447,9 +4447,9 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "tracing"
-version = "0.1.44"
+version = "0.1.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
 dependencies = [
  "log",
  "pin-project-lite",
@@ -4459,13 +4459,13 @@ dependencies = [
 
 [[package]]
 name = "tracing-attributes"
-version = "0.1.31"
+version = "0.1.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da"
+checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -4541,9 +4541,9 @@ dependencies = [
 
 [[package]]
 name = "tracing-subscriber"
-version = "0.3.23"
+version = "0.3.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb7f578e5945fb242538965c2d0b04418d38ec25c79d160cd279bf0731c8d319"
+checksum = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"
 dependencies = [
  "matchers",
  "nu-ansi-term",
@@ -5101,7 +5101,7 @@ dependencies = [
  "hyper",
  "hyper-util",
  "idna",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "libc",
  "log",
  "memchr",
